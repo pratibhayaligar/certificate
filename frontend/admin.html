@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificate Admin Panel</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { min-height: 100vh; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; }
+    .container { max-width: 600px; margin: 40px auto; padding: 30px; background: rgba(255,255,255,0.1); border-radius: 20px; backdrop-filter: blur(10px); }
+    h1 { text-align: center; color: #00d9ff; margin-bottom: 30px; font-size: 28px; }
+    h2 { color: #00d9ff; margin-bottom: 20px; font-size: 20px; border-bottom: 1px solid #00d9ff; padding-bottom: 10px; }
+    .wallet-box { background: rgba(0,217,255,0.1); padding: 20px; border-radius: 15px; margin-bottom: 25px; border: 1px solid #00d9ff; }
+    .wallet-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #00d9ff, #00a8cc); border: none; border-radius: 10px; color: white; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .wallet-btn:hover { transform: scale(1.02); }
+    .wallet-btn:disabled { background: #555; cursor: not-allowed; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; color: #aaa; font-size: 14px; }
+    .form-group input { width: 100%; padding: 14px; background: rgba(255,255,255,0.1); border: 1px solid #555; border-radius: 10px; color: white; font-size: 16px; }
+    .form-group input:focus { outline: none; border-color: #00d9ff; }
+    .issue-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #00ff88, #00cc6a); border: none; border-radius: 10px; color: #1a1a2e; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+    .issue-btn:hover { transform: scale(1.02); }
+    .issue-btn:disabled { background: #555; color: #888; cursor: not-allowed; }
+    .result { margin-top: 25px; padding: 20px; border-radius: 15px; background: rgba(0,255,136,0.1); border: 1px solid #00ff88; }
+    .result.error { background: rgba(255,0,0,0.1); border-color: #ff4444; }
+    .hash-box { background: #000; padding: 15px; border-radius: 10px; font-family: monospace; word-break: break-all; margin-top: 10px; font-size: 12px; color: #00ff88; }
+    .qr-display { text-align: center; margin-top: 20px; }
+    .qr-display img { max-width: 200px; border-radius: 10px; border: 2px solid #00d9ff; }
+    .status { text-align: center; padding: 15px; border-radius: 10px; margin-top: 15px; font-weight: bold; }
+    .status.connected { background: rgba(0,255,136,0.2); color: #00ff88; }
+    .status.disconnected { background: rgba(255,0,0,0.2); color: #ff4444; }
+    .nav-links { text-align: center; margin-top: 20px; }
+    .nav-links a { color: #00d9ff; text-decoration: none; margin: 0 15px; }
+    .info { font-size: 13px; color: #888; margin-top: 10px; }
+    .tx-hash { margin-top: 15px; padding: 10px; background: rgba(0,217,255,0.1); border-radius: 8px; word-break: break-all; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔐 Certificate Admin Panel</h1>
+    
+    <div class="wallet-box">
+      <h2>MetaMask Wallet</h2>
+      <div id="walletStatus" class="status disconnected">Not Connected</div>
+      <button class="wallet-btn" id="connectBtn" onclick="connectWallet()">Connect MetaMask</button>
+      <p class="info">Only connected admin wallet can issue certificates</p>
+    </div>
+    
+    <div class="wallet-box">
+      <h2>Issue New Certificate</h2>
+      <form id="certForm">
+        <div class="form-group">
+          <label>Student Name *</label>
+          <input type="text" id="studentName" placeholder="Enter student name" required>
+        </div>
+        <div class="form-group">
+          <label>Student ID *</label>
+          <input type="text" id="studentId" placeholder="Enter student ID" required>
+        </div>
+        <div class="form-group">
+          <label>Course Name *</label>
+          <input type="text" id="courseName" placeholder="Enter course name" required>
+        </div>
+        <div class="form-group">
+          <label>Date of Issue *</label>
+          <input type="date" id="issueDate" required>
+        </div>
+        <button type="button" class="issue-btn" id="issueBtn" onclick="issueCertificate()" disabled>
+          🔒 Issue Certificate (Admin Only)
+        </button>
+      </form>
+    </div>
+    
+    <div id="resultBox" style="display:none;"></div>
+    
+    <div class="nav-links">
+      <a href="verify.html">🔍 User Verification</a>
+      <a href="index.html">🏠 Home</a>
+    </div>
+  </div>
+  
+  <script>
+    let signer = null;
+    let address = null;
+    const API = "http://localhost:5000/api";
+    
+    async function connectWallet() {
+      if (typeof window.ethers === 'undefined') {
+        alert('Ethers library not loaded! Please check your internet connection and refresh.');
+        return;
+      }
+
+      if (typeof window.ethereum === 'undefined') {
+        alert('MetaMask not installed! Please install MetaMask extension.');
+        return;
+      }
+      
+      try {
+        const provider = new ethers.providers.Web3Provider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        signer = provider.getSigner();
+        address = await signer.getAddress();
+        
+        document.getElementById('walletStatus').className = 'status connected';
+        document.getElementById('walletStatus').textContent = '✓ Connected: ' + address.substring(0,10) + '...' + address.substring(address.length-6);
+        document.getElementById('connectBtn').textContent = '✓ Wallet Connected';
+        document.getElementById('issueBtn').disabled = false;
+        
+      } catch (err) {
+        alert('Failed to connect wallet: ' + err.message);
+      }
+    }
+    
+    async function issueCertificate() {
+      const studentName = document.getElementById('studentName').value.trim();
+      const studentId = document.getElementById('studentId').value.trim();
+      const courseName = document.getElementById('courseName').value.trim();
+      const issueDate = document.getElementById('issueDate').value;
+      
+      if (!studentName || !studentId || !courseName || !issueDate) {
+        alert('Please fill all required fields');
+        return;
+      }
+      
+      const resultBox = document.getElementById('resultBox');
+      resultBox.style.display = 'block';
+      resultBox.innerHTML = '<div class="status" style="background:rgba(0,217,255,0.2);color:#00d9ff;">Processing...</div>';
+      
+      try {
+        // Generate SHA-256 hash
+        const data = studentName + studentId + courseName + issueDate;
+        const encoder = new TextEncoder();
+        const dataBuffer = encoder.encode(data);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', dataBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const certHash = '0x' + hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        
+        // Simulate blockchain transaction
+        const txHash = '0x' + Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('');
+        
+        // Save to backend
+        const response = await fetch(API + '/certificate/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            studentName, studentId, course: courseName, issueDate,
+            issuer: address || 'admin'
+          })
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+          resultBox.innerHTML = `
+            <div class="result">
+              <h3 style="color:#00ff88;margin-bottom:15px;">✓ Certificate Issued Successfully</h3>
+              <p><strong>Student:</strong> ${studentName}</p>
+              <p><strong>Course:</strong> ${courseName}</p>
+              <p><strong>Student ID:</strong> ${studentId}</p>
+              <p><strong>Date:</strong> ${issueDate}</p>
+              <div class="hash-box">
+                <strong>Certificate Hash (Blockchain):</strong><br>
+                ${result.certHash}
+              </div>
+              <div class="tx-hash">
+                <strong>Transaction Hash:</strong> ${result.blockchain ? result.blockchain.txHash : 'Demo Mode'}
+              </div>
+              <div style="margin-top:15px;text-align:center;">
+                ${result.qrCode ? `<img src="${result.qrCode}" alt="QR Code">` : ''}
+                <p style="margin-top:10px;font-size:12px;color:#888;">QR Code for verification</p>
+              </div>
+            </div>
+          `;
+          
+          // Clear form
+          document.getElementById('certForm').reset();
+        } else {
+          resultBox.innerHTML = `
+            <div class="result error">
+              <h3 style="color:#ff4444;">Error</h3>
+              <p>${result.error}</p>
+            </div>
+          `;
+        }
+        
+      } catch (err) {
+        resultBox.innerHTML = `
+          <div class="result error">
+            <h3 style="color:#ff4444;">Error</h3>
+            <p>${err.message}</p>
+          </div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

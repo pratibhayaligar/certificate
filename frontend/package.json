@@ -1,0 +1,12 @@
+{
+  "name": "certificate-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "dependencies": {
+    "html5-qrcode": "^2.3.8",
+    "jsqr": "^1.4.0",
+    "serve": "^14.2.0"
+  }
+}

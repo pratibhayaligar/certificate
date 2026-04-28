@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Certificate</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 40px;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+    .header { text-align: center; margin-bottom: 30px; }
+    .header h1 { color: #667eea; font-size: 28px; margin-bottom: 8px; }
+    .header p { color: #666; }
+    .nav { display: flex; gap: 10px; margin-bottom: 30px; }
+    .nav button {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #667eea;
+      background: transparent;
+      color: #667eea;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .nav button.active {
+      background: #667eea;
+      color: white;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; color: #333; font-weight: 500; }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: border-color 0.3s;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    .full-width { grid-column: 1 / -1; }
+    .dropzone {
+      border: 2px dashed #667eea;
+      border-radius: 15px;
+      padding: 40px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: #f8f9fa;
+    }
+    .dropzone:hover { background: #f0f4ff; }
+    .dropzone.dragover { background: #e8f0fe; border-color: #4a6cf7; }
+    .dropzone p { color: #666; }
+    .dropzone .icon { font-size: 40px; margin-bottom: 10px; }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+    .message {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+    .message.error { background: #ffebee; color: #c62828; }
+    .message.success { background: #e8f5e9; color: #2e7d32; }
+    .result-box {
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+    .result-box h3 { margin-bottom: 15px; color: #333; }
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .result-item:last-child { border-bottom: none; }
+    .result-item label { color: #666; }
+    .result-item span { font-weight: 600; color: #333; }
+    .qr-preview {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .qr-preview img {
+      max-width: 150px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Upload Certificate</h1>
+      <p>Add new certificates to the blockchain</p>
+    </div>
+    
+    <div class="nav">
+      <button class="active" onclick="showTab('upload')">Upload</button>
+      <button onclick="window.location.href='dashboard.html'">Dashboard</button>
+      <button onclick="logout()">Logout</button>
+    </div>
+    
+    <div id="uploadMessage"></div>
+    
+    <form id="uploadForm" onsubmit="return false;">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Student Name *</label>
+          <input type="text" id="studentName" placeholder="Enter student name" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Student ID *</label>
+          <input type="text" id="studentId" placeholder="Enter student ID" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Course *</label>
+          <input type="text" id="course" placeholder="Enter course name" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Issue Date</label>
+          <input type="date" id="issueDate">
+        </div>
+        
+        <div class="form-group">
+          <label>Expiry Date (Optional)</label>
+          <input type="date" id="expiryDate">
+        </div>
+        
+        <div class="form-group">
+          <label>Issuer Name</label>
+          <input type="text" id="issuer" placeholder="Issuer name">
+        </div>
+        
+        <div class="form-group full-width">
+          <label>Certificate File (Optional)</label>
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+            <div class="icon">📄</div>
+            <p>Click or drag file here</p>
+            <input type="file" id="fileInput" style="display: none;" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileSelect(event)">
+          </div>
+        </div>
+      </div>
+      
+      <button class="btn btn-primary" onclick="uploadCertificate()">Upload to Blockchain</button>
+    </form>
+    
+    <div id="resultContainer" style="display: none;"></div>
+  </div>
+  
+  <script src="js/app.js"></script>
+  <script>
+    let selectedFile = null;
+    
+    function showTab(tab) {
+      console.log("Showing tab:", tab);
+    }
+    
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (file) {
+        selectedFile = file;
+        document.getElementById("dropzone").innerHTML = `
+          <div class="icon">✓</div>
+          <p>${file.name}</p>
+        `;
+      }
+    }
+    
+    const dropzone = document.getElementById("dropzone");
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("dragover");
+    });
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) {
+        selectedFile = e.dataTransfer.files[0];
+        dropzone.innerHTML = `
+          <div class="icon">✓</div>
+          <p>${selectedFile.name}</p>
+        `;
+      }
+    });
+    
+    document.addEventListener("DOMContentLoaded", () => {
+      checkAuth();
+    });
+  </script>
+</body>
+</html>

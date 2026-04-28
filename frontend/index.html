@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificate Verification System</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; justify-content: center; align-items: center; padding: 20px; }
+    .container { background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); padding: 50px; max-width: 600px; width: 100%; text-align: center; }
+    .logo { font-size: 48px; margin-bottom: 10px; }
+    .logo h1 { color: #667eea; font-size: 36px; margin-bottom: 10px; }
+    .logo p { color: #666; margin-bottom: 40px; }
+    .module { background: #f8f9fa; padding: 30px; border-radius: 15px; margin-bottom: 20px; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; }
+    .module:hover { border-color: #667eea; transform: translateY(-5px); }
+    .module.admin { border-left: 4px solid #4CAF50; }
+    .module.user { border-left: 4px solid #667eea; }
+    .module h2 { color: #333; margin-bottom: 10px; }
+    .module p { color: #666; font-size: 14px; }
+    .module-icon { font-size: 40px; margin-bottom: 15px; }
+    .features { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 30px; }
+    .feature { text-align: center; padding: 20px; background: #f8f9fa; border-radius: 10px; }
+    .feature-icon { font-size: 24px; margin-bottom: 8px; }
+    .feature h3 { font-size: 14px; color: #333; }
+    .info-box { background: #fff3e0; border: 1px solid #ff9800; border-radius: 10px; padding: 15px; margin-top: 30px; text-align: left; }
+    .info-box h3 { color: #e65100; margin-bottom: 10px; font-size: 14px; }
+    .info-box p { color: #666; font-size: 12px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">
+      <div class="logo-icon">🔗</div>
+      <h1>CertVerify</h1>
+      <p>Blockchain-Based Certificate Verification System</p>
+    </div>
+    
+    <div class="module admin" onclick="window.location.href='admin.html'">
+      <div class="module-icon">🔐</div>
+      <h2>Admin Panel</h2>
+      <p>Issue certificates using MetaMask wallet authentication.<br>Only authorized admin can issue certificates.</p>
+    </div>
+    
+    <div class="module user" onclick="window.location.href='verify.html'">
+      <div class="module-icon">🔍</div>
+      <h2>Verify Certificate</h2>
+      <p>Verify certificates using Hash, QR Code, or Upload.<br>Instant verification through blockchain.</p>
+    </div>
+    
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">🔒</div>
+        <h3>Blockchain Secured</h3>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">✓</div>
+        <h3>Instant Verification</h3>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📄</div>
+        <h3>QR Code Support</h3>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">👛</div>
+        <h3>MetaMask Ready</h3>
+      </div>
+    </div>
+    
+    <div class="info-box">
+      <h3>⚠️ Important Notice</h3>
+      <p>Certificates are verified ONLY through blockchain hash matching. Random images or fake certificates will always return INVALID. Only trust the blockchain verification result.</p>
+    </div>
+  </div>
+</body>
+</html>
